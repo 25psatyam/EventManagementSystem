@@ -13,5 +13,6 @@
         public EventStatus Status { get; set; } = EventStatus.Draft;
         public string OrganiserId { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public List<Booking> Bookings { get; set; } = new();
     }
 }
