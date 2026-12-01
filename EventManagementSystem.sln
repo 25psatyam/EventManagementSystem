@@ -5,6 +5,10 @@ VisualStudioVersion = 17.11.35222.181
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventManagementSystem", "EventManagementSystem\EventManagementSystem.csproj", "{B2D28F93-A97D-4702-B5EC-A1639E75B5BA}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{30190F9E-A127-4405-A6B6-9BC2FC8C2525}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventManagementSystem.Tests", "tests\EventManagementSystem.Tests\EventManagementSystem.Tests.csproj", "{F928B0BC-2262-4A1A-9A77-0522FD9BA60A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,11 +19,18 @@ Global
 		{B2D28F93-A97D-4702-B5EC-A1639E75B5BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B2D28F93-A97D-4702-B5EC-A1639E75B5BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B2D28F93-A97D-4702-B5EC-A1639E75B5BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F928B0BC-2262-4A1A-9A77-0522FD9BA60A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F928B0BC-2262-4A1A-9A77-0522FD9BA60A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F928B0BC-2262-4A1A-9A77-0522FD9BA60A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F928B0BC-2262-4A1A-9A77-0522FD9BA60A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E64B2BEA-ABAB-4842-B9FB-8AEAD9E3756C}
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F928B0BC-2262-4A1A-9A77-0522FD9BA60A} = {30190F9E-A127-4405-A6B6-9BC2FC8C2525}
 	EndGlobalSection
 EndGlobal
