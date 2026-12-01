@@ -361,3 +361,11 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Frontend & CI artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+*.tsbuildinfo
+TestResults/
+publish/
