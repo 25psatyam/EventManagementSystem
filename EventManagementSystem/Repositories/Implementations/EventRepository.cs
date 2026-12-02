@@ -11,6 +11,20 @@ namespace EventManagementSystem.Repositories.Implementations
         {
         }
 
+        public async Task<Event?> GetByIdForUpdateAsync(int id, CancellationToken cancellationToken = default)
+        {
+            if (!Context.Database.IsRelational())
+            {
+                return await Context.Events.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+            }
+
+            // UPDLOCK is held until the surrounding transaction commits/rolls back.
+            var rows = await Context.Events
+                .FromSqlInterpolated($"SELECT * FROM Events WITH (UPDLOCK, ROWLOCK) WHERE Id = {id}")
+                .ToListAsync(cancellationToken);
+            return rows.FirstOrDefault();
+        }
+
         public async Task<Event?> GetByIdWithDetailsAsync(int id, CancellationToken cancellationToken = default)
         {
             return await Context.Events

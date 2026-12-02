@@ -11,6 +11,15 @@ namespace EventManagementSystem.Repositories.Implementations
         {
         }
 
+        public async Task<int?> GetEventIdAsync(int bookingId, CancellationToken cancellationToken = default)
+        {
+            return await Context.Bookings
+                .AsNoTracking()
+                .Where(b => b.Id == bookingId)
+                .Select(b => (int?)b.EventId)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         public async Task<Booking?> GetByIdWithDetailsAsync(int id, CancellationToken cancellationToken = default)
         {
             return await Context.Bookings

@@ -17,12 +17,24 @@ namespace EventManagementSystem.Services.Implementations
             _notificationService = notificationService;
         }
 
-        public async Task<ServiceResult<BookingResponseDto>> CreateBookingAsync(
+        public Task<ServiceResult<BookingResponseDto>> CreateBookingAsync(
             CreateBookingDto dto,
             string participantId,
             CancellationToken cancellationToken = default)
         {
-            var ev = await _unitOfWork.Events.GetByIdAsync(dto.EventId, cancellationToken);
+            return _unitOfWork.ExecuteInTransactionAsync(
+                () => CreateBookingCoreAsync(dto, participantId, cancellationToken),
+                cancellationToken);
+        }
+
+        private async Task<ServiceResult<BookingResponseDto>> CreateBookingCoreAsync(
+            CreateBookingDto dto,
+            string participantId,
+            CancellationToken cancellationToken)
+        {
+            // Row lock on the event: concurrent bookings for this event wait here,
+            // so the seat count below is always up to date.
+            var ev = await _unitOfWork.Events.GetByIdForUpdateAsync(dto.EventId, cancellationToken);
             if (ev is null)
             {
                 return ServiceResult<BookingResponseDto>.Fail("Event not found.", ServiceErrorType.NotFound);
@@ -103,13 +115,35 @@ namespace EventManagementSystem.Services.Implementations
             return ServiceResult<BookingResponseDto>.Ok(MapDto(saved));
         }
 
-        public async Task<ServiceResult<BookingResponseDto>> CancelBookingAsync(
+        public Task<ServiceResult<BookingResponseDto>> CancelBookingAsync(
             int bookingId,
             string requesterId,
             bool isAdmin,
             bool isOrganiser,
             CancellationToken cancellationToken = default)
         {
+            return _unitOfWork.ExecuteInTransactionAsync(
+                () => CancelBookingCoreAsync(bookingId, requesterId, isAdmin, isOrganiser, cancellationToken),
+                cancellationToken);
+        }
+
+        private async Task<ServiceResult<BookingResponseDto>> CancelBookingCoreAsync(
+            int bookingId,
+            string requesterId,
+            bool isAdmin,
+            bool isOrganiser,
+            CancellationToken cancellationToken)
+        {
+            var eventId = await _unitOfWork.Bookings.GetEventIdAsync(bookingId, cancellationToken);
+            if (eventId is null)
+            {
+                return ServiceResult<BookingResponseDto>.Fail("Booking not found.", ServiceErrorType.NotFound);
+            }
+
+            // Same lock as CreateBooking, taken BEFORE reading the booking, so cancel + promotion
+            // cannot interleave with another cancel or a new booking on this event.
+            await _unitOfWork.Events.GetByIdForUpdateAsync(eventId.Value, cancellationToken);
+
             var booking = await _unitOfWork.Bookings.GetByIdWithDetailsAsync(bookingId, cancellationToken);
             if (booking is null)
             {

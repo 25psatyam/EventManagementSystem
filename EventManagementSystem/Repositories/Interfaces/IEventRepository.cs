@@ -6,6 +6,12 @@ namespace EventManagementSystem.Repositories.Interfaces
     {
         Task<Event?> GetByIdWithDetailsAsync(int id, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Loads the event and takes an update lock on its row until the current transaction ends,
+        /// so concurrent bookings/cancellations for the same event run one at a time.
+        /// </summary>
+        Task<Event?> GetByIdForUpdateAsync(int id, CancellationToken cancellationToken = default);
+
         Task<IReadOnlyList<Event>> GetFilteredAsync(
             string? search,
             EventCategory? category,

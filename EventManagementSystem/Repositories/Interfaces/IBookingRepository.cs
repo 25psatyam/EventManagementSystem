@@ -6,6 +6,8 @@ namespace EventManagementSystem.Repositories.Interfaces
     {
         Task<Booking?> GetByIdWithDetailsAsync(int id, CancellationToken cancellationToken = default);
 
+        Task<int?> GetEventIdAsync(int bookingId, CancellationToken cancellationToken = default);
+
         Task<Booking?> GetActiveBookingForUserAsync(int eventId, string participantId, CancellationToken cancellationToken = default);
 
         Task<int> CountConfirmedSeatsAsync(int eventId, CancellationToken cancellationToken = default);
