@@ -1,3 +1,4 @@
+
 using EventManagementSystem.Common;
 using EventManagementSystem.DTOs;
 using EventManagementSystem.Models;
@@ -41,6 +42,12 @@ namespace EventManagementSystem.Services.Interfaces
             CancellationToken cancellationToken = default);
 
         Task<ServiceResult<EventResponseDto>> PublishAsync(
+            int id,
+            string requesterId,
+            bool isAdmin,
+            CancellationToken cancellationToken = default);
+
+        Task<ServiceResult<EventResponseDto>> UnpublishAsync(
             int id,
             string requesterId,
             bool isAdmin,

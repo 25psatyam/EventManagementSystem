@@ -1,3 +1,4 @@
+
 using EventManagementSystem.Common;
 using EventManagementSystem.DTOs;
 using EventManagementSystem.Models;
@@ -274,6 +275,56 @@ namespace EventManagementSystem.Services.Implementations
             ev.Status = EventStatus.Published;
             ev.UpdatedAt = DateTime.UtcNow;
             _unitOfWork.Events.Update(ev);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return ServiceResult<EventResponseDto>.Ok(MapDto(ev));
+        }
+
+        // Unpublish: Published event ko wapas Draft banata hai
+        public async Task<ServiceResult<EventResponseDto>> UnpublishAsync(
+            int id,
+            string requesterId,
+            bool isAdmin,
+            CancellationToken cancellationToken = default)
+        {
+            var ev = await _unitOfWork.Events.GetByIdWithDetailsAsync(id, cancellationToken);
+
+            if (ev is null)
+            {
+                return ServiceResult<EventResponseDto>.Fail(
+                    "Event not found.",
+                    ServiceErrorType.NotFound);
+            }
+
+            if (!isAdmin && ev.OrganiserId != requesterId)
+            {
+                return ServiceResult<EventResponseDto>.Fail(
+                    "You can only unpublish events you created.",
+                    ServiceErrorType.Forbidden);
+            }
+
+            if (ev.Status != EventStatus.Published)
+            {
+                return ServiceResult<EventResponseDto>.Fail(
+                    $"Only Published events can be unpublished. Current status is {ev.Status}.",
+                    ServiceErrorType.Validation);
+            }
+
+            var hasActiveBookings = ev.Bookings.Any(b =>
+                b.Status is BookingStatus.Confirmed or BookingStatus.Waitlisted);
+
+            if (hasActiveBookings)
+            {
+                return ServiceResult<EventResponseDto>.Fail(
+                    "Cannot unpublish an event with confirmed or waitlisted bookings. Cancel the event if participants need to be notified.",
+                    ServiceErrorType.Conflict);
+            }
+
+            ev.Status = EventStatus.Draft;
+            ev.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Events.Update(ev);
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return ServiceResult<EventResponseDto>.Ok(MapDto(ev));
